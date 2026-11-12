@@ -166,6 +166,12 @@ table.overview tr:hover td { background: #f2f6ff; }
 .kv { margin: 4px 0; }
 .task { margin: 6px 0 6px 14px; }
 .task .t { font-weight: 600; }
+.task-status { font-weight: 700; }
+.task-status-missing { color: var(--bad); }
+.completed-tasks { margin: 8px 0 8px 14px; color: var(--muted); }
+.completed-tasks summary { cursor: pointer; font-weight: 600; }
+.completed-tasks[open] summary { margin-bottom: 6px; }
+.completed-tasks .task { color: var(--ink); }
 .evidence { color: var(--muted); font-size: 13px; margin: 2px 0 2px 14px; }
 .copycard { border: 1px solid var(--line); border-left: 4px solid var(--bad);
   border-radius: 8px; padding: 10px 14px; margin: 10px 0; background: #fffafa; }
@@ -418,6 +424,16 @@ function copyCard(student, copy) {
     '<div class="codelinks">' + links + "</div>" +
     '<div class="evidence">' + annotate(copy.evidence || "", student, other, "own") + "</div></div>";
 }
+function taskDetail(student, task) {
+  const implemented = task.implemented === true;
+  const missing = task.implemented === false;
+  const state = implemented ? "Implemented" : missing ? "Not implemented" : "Unknown";
+  const stateClass = missing ? " task-status-missing" : "";
+  return '<div class="task"><span class="t">' + esc(task.task || "") +
+    '</span>: <span class="task-status' + stateClass + '">' + state + "</span></div>" +
+    (task.evidence ? '<div class="evidence">evidence: ' +
+      annotate(task.evidence, student, null, "note") + "</div>" : "");
+}
 function detail(student, code) {
   const r = student.report || {};
   let html = '<div class="crumbs"><a href="#">\u25c2 All students</a></div>';
@@ -435,11 +451,16 @@ function detail(student, code) {
     (r.assignment_submitted ? "Yes" : "No") + "</div>";
   html += '<h3>2. Are all the tasks implemented?</h3><div class="kv">' +
     (r.all_tasks_implemented === true ? "Yes" : r.all_tasks_implemented === false ? "No" : "Unknown") + "</div>";
-  (r.task_details || []).forEach(t => {
-    const state = t.implemented === true ? "implemented" : t.implemented === false ? "not implemented" : "unknown";
-    html += '<div class="task"><span class="t">' + esc(t.task || "") + "</span>: " + esc(state) + "</div>" +
-      (t.evidence ? '<div class="evidence">evidence: ' + annotate(t.evidence, student, null, "note") + "</div>" : "");
-  });
+  const taskDetails = r.task_details || [];
+  const attentionTasks = taskDetails.filter(t => t.implemented !== true);
+  const completedTasks = taskDetails.filter(t => t.implemented === true);
+  attentionTasks.forEach(t => { html += taskDetail(student, t); });
+  if (completedTasks.length) {
+    html += '<details class="completed-tasks"><summary>Show implemented tasks (' +
+      completedTasks.length + ")</summary>";
+    completedTasks.forEach(t => { html += taskDetail(student, t); });
+    html += "</details>";
+  }
   html += '<h3>3. Does the code look LLM-generated?</h3><div class="kv">' +
     badge(String(r.looks_llm_generated || "uncertain")) + "</div>";
   (r.llm_generation_indicators || []).forEach(ind => {

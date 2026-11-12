@@ -707,9 +707,10 @@ def test_finalize_renders_html_viewer(tmp_path: Path) -> None:
     report = {
         "pseudonym": "Student 0001",
         "assignment_submitted": True,
-        "all_tasks_implemented": True,
+        "all_tasks_implemented": False,
         "task_details": [
             {"task": "print the greeting", "implemented": True, "evidence": "main.py lines 1-2"},
+            {"task": "validate the input", "implemented": False, "evidence": "not present"},
         ],
         "looks_llm_generated": "likely",
         "llm_generation_indicators": ["uniform style in main.py lines 1-2"],
@@ -769,6 +770,10 @@ def test_finalize_renders_html_viewer(tmp_path: Path) -> None:
         "refChips",
         "codeTip",
         ".codelink.note",
+        "task-status-missing",
+        "completed-tasks",
+        "Show implemented tasks (",
+        'missing ? "Not implemented"',
     ):
         assert needle in html, needle
 
