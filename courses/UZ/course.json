@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "course": "UZ",
+  "inputs": {
+    "container": "zip",
+    "layout": "LMS or direct student folders; nested ZIPs supported",
+    "text_suffixes": [
+      ".txt",
+      ".m",
+      ".py",
+      ".c",
+      ".h",
+      ".cpp",
+      ".hpp",
+      ".ipynb",
+      ".md",
+      ".tex"
+    ],
+    "text_filenames": [
+      "makefile"
+    ],
+    "opaque_documents": "excluded unless explicitly opted in; contents and metadata are not redacted",
+    "roster_required_columns": [
+      "name",
+      "surname"
+    ],
+    "assignment": "instructor file copied as task.*"
+  },
+  "finalizer": "finalize.py",
+  "assets": [
+    "overview.html",
+    "pdf_renderer.py"
+  ]
+}

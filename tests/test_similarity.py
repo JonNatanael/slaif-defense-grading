@@ -440,7 +440,7 @@ def test_messy_prepare_candidate_artifact_is_pseudonym_only(tmp_path: Path) -> N
 
 
 def test_workspace_instructions_are_candidate_focused(tmp_path: Path) -> None:
-    template = (REPO_ROOT / "templates" / "workspace" / "AGENTS.md").read_text(encoding="utf-8")
+    template = (REPO_ROOT / "courses" / "RRZ" / "AGENTS.md").read_text(encoding="utf-8")
     assert "Compare the target submission package against all other students" not in template
     for needle in (
         "comparison_candidates.json",

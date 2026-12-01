@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a complete private oral-verification workflow for one assignment.
 #
-# Usage: ./activate_assignment.sh <codex-profile> <assignment-directory> [reasoning-effort]
+# Usage: ./activate_assignment.sh <codex-profile> <assignment-directory> [reasoning-effort] [course]
 #
 # The assignment directory must contain exactly one instruction file and one or
 # more submission ZIPs. Its parent directory must contain exactly one
@@ -9,20 +9,21 @@
 # directory under <assignment-directory>/.slaif-defense-grading/runs/.
 set -euo pipefail
 
-if (( $# < 2 || $# > 3 )); then
-    echo "Usage: $0 <codex-profile> <assignment-directory> [reasoning-effort]" >&2
+if (( $# < 2 || $# > 4 )); then
+    echo "Usage: $0 <codex-profile> <assignment-directory> [reasoning-effort] [course]" >&2
     exit 64
 fi
 
 codex_profile=$1
 assignment_arg=$2
+course=${4:-RRZ}
 # The optional third argument selects the Codex reasoning effort passed to
 # prepare as --codex-reasoning-effort. When omitted it defaults to 'medium',
 # the Python CLI default; 'none' omits the override. Value validation is
 # centralized in the Python CLI (argparse choices), so no model-specific
 # effort list is maintained here.
 reasoning_effort="medium"
-if (( $# == 3 )); then
+if (( $# >= 3 )); then
     if [[ -z "$3" ]]; then
         echo "ERROR: reasoning-effort must not be empty (use 'none' to omit the override)" >&2
         exit 64
@@ -95,6 +96,7 @@ PYTHONPATH="$repo_dir${PYTHONPATH:+:$PYTHONPATH}" python3 -m slaif_defense_gradi
     --output "$normalized_roster"
 
 python3 "$repo_dir/slaif-defense-grading.py" prepare \
+    --course "$course" \
     --codex-profile "$codex_profile" \
     --codex-reasoning-effort "$reasoning_effort" \
     ${student_order_args[@]+"${student_order_args[@]}"} \

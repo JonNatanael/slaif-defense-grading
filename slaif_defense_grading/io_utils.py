@@ -70,13 +70,13 @@ def is_probably_text(path: Path, sample_size: int = 32 * 1024) -> bool:
     return (non_text / len(data)) <= 0.30
 
 
-def list_readable_files(extracted_dir: Path) -> List[Path]:
+def list_readable_files(extracted_dir: Path, suffixes=None, filenames=None) -> List[Path]:
     files: List[Path] = []
     for p in extracted_dir.rglob("*"):
-        if not p.is_file():
+        if not p.is_file() or p.suffix.lower() in DOCUMENT_SUFFIXES:
             continue
 
-        is_readable_kind = p.suffix.lower() in READABLE_SUFFIXES or p.name.lower() in READABLE_FILENAMES
+        is_readable_kind = p.suffix.lower() in (READABLE_SUFFIXES if suffixes is None else suffixes) or p.name.lower() in (READABLE_FILENAMES if filenames is None else filenames)
         if is_readable_kind:
             if is_probably_text(p):
                 files.append(p)

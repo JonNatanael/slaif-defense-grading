@@ -1,5 +1,9 @@
 # Quickstart
 
+Course setups live in `courses/RRZ/` and `courses/UZ/`. Select one with
+`prepare --course UZ` (default: RRZ). See [course customization](courses/README.md).
+Finalization uses the private setup snapshot saved during preparation.
+
 This workflow prepares oral-defense questions for submissions completed outside direct supervision.
 
 This guide runs the full local workflow:
@@ -41,7 +45,7 @@ data_UZ/
 ```
 
 ```bash
-./activate_assignment.sh early-beta data_UZ/assignment_1 [reasoning-effort]
+./activate_assignment.sh early-beta data_UZ/assignment_1 medium UZ
 ```
 
 It is the only command you need to provide inputs for: profile first, then the

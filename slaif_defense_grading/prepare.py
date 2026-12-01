@@ -388,13 +388,16 @@ def write_pseudonymized_text_output(
     workspace: Path,
     all_students: Sequence[RosterStudent],
     extra_private_identifiers: Sequence[str] = (),
+    input_contract=None,
 ) -> Path:
     output_path = workspace / f"{student.filename_stem}.txt"
 
     with output_path.open("w", encoding="utf-8", newline="\n") as out:
         wrote_any_file = False
         for extracted_dir in extracted_dirs:
-            readable_files = list_readable_files(extracted_dir)
+            readable_files = list_readable_files(extracted_dir,
+                input_contract["text_suffixes"] if input_contract else None,
+                input_contract["text_filenames"] if input_contract else None)
             if not readable_files:
                 out.write(f"==== BEGIN {student.pseudonym} | submission | no_readable_files_found ====\n")
                 out.write("No readable source files were found inside this submission.\n")
@@ -726,6 +729,7 @@ def prepare_workspace(
     include_opaque_documents: bool = False,
     codex_profile: Optional[str] = None,
     reasoning_effort: Optional[str] = None,
+    course_setup=None,
 ) -> PrepareResult:
     students = read_roster(students_csv)
     workspace_resolved = workspace.resolve()
@@ -757,6 +761,8 @@ def prepare_workspace(
 
     workspace.mkdir(parents=True, exist_ok=True)
     private_output.mkdir(parents=True, exist_ok=True)
+    if course_setup is not None:
+        course_setup.snapshot(private_output, workspace)
     task_workspace_path = workspace / workspace_task_filename(task_file)
 
     write_workspace_students_csv(students, workspace)
@@ -821,6 +827,7 @@ def prepare_workspace(
                 workspace,
                 students,
                 folder_identifiers,
+                course_setup.config["inputs"] if course_setup else None,
             )
             text_outputs_by_row[student.row_number] = text_output.name
             opaque_documents = opaque_document_relative_paths(extracted_dirs)
@@ -865,7 +872,7 @@ def prepare_workspace(
     # The report validator is copied verbatim into the workspace so the
     # generated process.sh can validate reports as a standalone, pseudonym-safe
     # helper without the source repository being importable at runtime.
-    shutil.copy2(Path(report_validation.__file__), workspace / WORKSPACE_VALIDATOR_NAME)
+    shutil.copy2(course_setup.path / "report_validator.py" if course_setup else Path(report_validation.__file__), workspace / WORKSPACE_VALIDATOR_NAME)
     render_process_script(
         template_path,
         workspace / "process.sh",

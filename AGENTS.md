@@ -2,7 +2,7 @@
 
 This file is for coding agents modifying the `slaif-defense-grading` repository.
 
-It is separate from `templates/workspace/AGENTS.md`, which is copied into generated pseudonymized workspaces for the later oral-verification agent.
+It is separate from `courses/RRZ/AGENTS.md`, which is copied into generated pseudonymized workspaces for the later oral-verification agent.
 
 ## Mission
 

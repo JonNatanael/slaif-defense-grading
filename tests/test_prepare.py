@@ -300,7 +300,7 @@ def test_finalize_help_works() -> None:
 
 
 def test_report_template_exists_and_readme_documents_pilot_outputs() -> None:
-    template = REPO_ROOT / "templates" / "workspace" / "report_template.json"
+    template = REPO_ROOT / "courses" / "RRZ" / "report_template.json"
     assert template.exists()
     schema = json.loads(template.read_text(encoding="utf-8"))
     required_keys = [
@@ -319,7 +319,7 @@ def test_report_template_exists_and_readme_documents_pilot_outputs() -> None:
         assert key in schema["code_copy_indications"][0]
     assert "task" in schema["task_details"][0] and "implemented" in schema["task_details"][0]
 
-    agents_text = (REPO_ROOT / "templates" / "workspace" / "AGENTS.md").read_text(encoding="utf-8")
+    agents_text = (REPO_ROOT / "courses" / "RRZ" / "AGENTS.md").read_text(encoding="utf-8")
     assert "report_template.json" in agents_text
     assert "report.json" in agents_text
     assert "Run submission assessment for Student 0001" in agents_text
@@ -806,7 +806,7 @@ def test_finalize_renders_html_viewer(tmp_path: Path) -> None:
 
 def test_html_viewer_embedded_script_is_valid_javascript(tmp_path: Path) -> None:
     """The embedded viewer script must stay valid JavaScript (checked via node when available)."""
-    from slaif_defense_grading.html_report import _TEMPLATE
+    _TEMPLATE = (REPO_ROOT / "courses" / "RRZ" / "overview.html").read_text(encoding="utf-8")
 
     node = shutil.which("node")
     if node is None:
@@ -946,7 +946,7 @@ def test_prepare_creates_pseudonymized_workspace_and_private_outputs(tmp_path: P
 
     agents_md = workspace / "AGENTS.md"
     assert agents_md.exists()
-    assert agents_md.read_text(encoding="utf-8") == (REPO_ROOT / "templates" / "workspace" / "AGENTS.md").read_text(
+    assert agents_md.read_text(encoding="utf-8") == (REPO_ROOT / "courses" / "RRZ" / "AGENTS.md").read_text(
         encoding="utf-8"
     )
     agents_text = agents_md.read_text(encoding="utf-8")
@@ -982,7 +982,7 @@ def test_prepare_creates_pseudonymized_workspace_and_private_outputs(tmp_path: P
     report_template = workspace / "report_template.json"
     assert report_template.exists()
     assert report_template.read_text(encoding="utf-8") == (
-        REPO_ROOT / "templates" / "workspace" / "report_template.json"
+        REPO_ROOT / "courses" / "RRZ" / "report_template.json"
     ).read_text(encoding="utf-8")
     json.loads(report_template.read_text(encoding="utf-8"))
     for value in FORBIDDEN_IDENTIFIERS:
@@ -1604,7 +1604,7 @@ def test_messy_prepare_default_mode_end_to_end_audit(tmp_path: Path) -> None:
     )
 
     agents_text = (workspace / "AGENTS.md").read_text(encoding="utf-8")
-    assert agents_text == (REPO_ROOT / "templates" / "workspace" / "AGENTS.md").read_text(encoding="utf-8")
+    assert agents_text == (REPO_ROOT / "courses" / "RRZ" / "AGENTS.md").read_text(encoding="utf-8")
     assert "students.csv" in agents_text
     assert "associations.csv" in agents_text
     assert "task.*" in agents_text

@@ -448,7 +448,7 @@ def test_generated_helper_and_reports_contain_no_private_identifiers(tmp_path: P
 
 def test_shared_validator_rejects_structurally_invalid_reports() -> None:
     problems = report_validation.validate_report_file(
-        Path(__file__).resolve().parent.parent / "templates" / "workspace" / "report_template.json",
+        Path(__file__).resolve().parent.parent / "courses" / "RRZ" / "report_template.json",
         "Student 0001",
     )
     assert problems == []
@@ -583,6 +583,7 @@ def test_wrapper_rejects_extra_arguments_and_invalid_effort(tmp_path: Path) -> N
             "test-profile",
             str(assignment_dir),
             "medium",
+            "RRZ",
             "surprise",
         ],
         cwd=REPO_ROOT,

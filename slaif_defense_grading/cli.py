@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from .io_utils import eprint
-from .finalize import finalize_outputs
+from .courses import get_course, finalize_course
 from .prepare import prepare_workspace
 
 
@@ -76,6 +76,7 @@ CODEX_REASONING_EFFORTS = ("none", "low", "medium", "high", "xhigh")
 
 
 def add_prepare_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--course", default="RRZ", help="Setup directory under courses/ (default: RRZ).")
     parser.add_argument(
         "--codex-profile",
         default=DEFAULT_CODEX_PROFILE,
@@ -175,8 +176,6 @@ def run_prepare(args: argparse.Namespace) -> int:
     workspace = Path(args.workspace).expanduser().resolve()
     private_output = Path(args.private_output).expanduser().resolve()
     template_path = REPO_ROOT / "templates" / "process.sh.tpl"
-    workspace_agents_template = REPO_ROOT / "templates" / "workspace" / "AGENTS.md"
-    report_template = REPO_ROOT / "templates" / "workspace" / "report_template.json"
     codex_profile = args.codex_profile.strip()
     if codex_profile.casefold() in {"", "none"}:
         codex_profile = None
@@ -185,6 +184,7 @@ def run_prepare(args: argparse.Namespace) -> int:
         reasoning_effort = None
 
     try:
+        course_setup = get_course(args.course)
         result = prepare_workspace(
             input_zips=input_zips,
             students_csv=students_csv,
@@ -193,8 +193,9 @@ def run_prepare(args: argparse.Namespace) -> int:
             workspace=workspace,
             private_output=private_output,
             template_path=template_path,
-            workspace_agents_template=workspace_agents_template,
-            report_template=report_template,
+            workspace_agents_template=course_setup.path / "AGENTS.md",
+            report_template=course_setup.path / "report_template.json",
+            course_setup=course_setup,
             include_opaque_documents=args.include_opaque_documents,
             codex_profile=codex_profile,
             reasoning_effort=reasoning_effort,
@@ -217,7 +218,7 @@ def run_finalize(args: argparse.Namespace) -> int:
     output = Path(args.output).expanduser().resolve()
 
     try:
-        result = finalize_outputs(
+        result = finalize_course(
             workspace=workspace,
             private_output=private_output,
             output=output,

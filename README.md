@@ -1,4 +1,8 @@
 <div style="text-align: center;">
+
+Course setups live in `courses/RRZ/` and `courses/UZ/`. Select one with
+`prepare --course UZ` (default: RRZ). See [course customization](courses/README.md).
+Finalization uses the private setup snapshot saved during preparation.
   <a href="https://www.slaif.si">
     <img src="docs/assets/slaif-logo.svg" width="400" height="400">
   </a>
@@ -22,7 +26,7 @@ For the usual local layout, run the complete workflow with only a Codex profile
 and the assignment directory:
 
 ```bash
-./activate_assignment.sh early-beta data_UZ/assignment_1
+./activate_assignment.sh early-beta data_UZ/assignment_1 medium UZ
 ```
 
 The optional third argument selects the Codex reasoning effort
@@ -30,7 +34,7 @@ The optional third argument selects the Codex reasoning effort
 `none` omits the override so the profile/CLI default applies:
 
 ```bash
-./activate_assignment.sh early-beta data_UZ/assignment_1 low
+./activate_assignment.sh early-beta data_UZ/assignment_1 low UZ
 ```
 
 The assignment directory must contain exactly one instructor instruction file
@@ -108,8 +112,8 @@ python3 slaif-defense-grading.py prepare \
 - generates `comparison_candidates.json`, a deterministic local similarity shortlist over the resolved pseudonymized submissions (no model or API call), so each student agent inspects a focused candidate list instead of comparing against every other resolved submission;
 - generates pseudonymized `students.csv`;
 - generates pseudonymized `associations.csv`;
-- copies `templates/workspace/AGENTS.md` into the workspace as `AGENTS.md`;
-- copies `templates/workspace/report_template.json` (the mandatory report schema) into the workspace;
+- copies the selected course’s `courses/<course>/AGENTS.md` into the workspace as `AGENTS.md`;
+- copies the selected course’s `courses/<course>/report_template.json` (the mandatory report schema) into the workspace;
 - copies the standalone `report_validator.py` helper into the workspace so `process.sh` can validate reports without the source repository;
 - renders executable `process.sh` (including the one-time assignment-analysis step);
 - writes pseudonymized student-output copies for instructor/student review;
@@ -256,7 +260,7 @@ Candidates are routing hints for focused agent inspection and later human review
 
 The model used for submission analysis is not configured in this repository; it is whatever the Codex CLI runs with the profile rendered into `process.sh`. `prepare` renders the profile from `--codex-profile` (default `qwen-neumann`, the local Qwen 3.8 27B profile on Neumann) as `-p <profile>` in every Codex command. A profile is a `$CODEX_HOME/<profile>.config.toml` file (normally `~/.codex/<profile>.config.toml`); it is never copied into the generated workspace. Pass `--codex-profile none` to omit the flag and let Codex use its own default model, or `--codex-profile <other>` for a different local profile.
 
-The reasoning effort is rendered the same way, from `--codex-reasoning-effort` as `-c model_reasoning_effort=<effort>` in every Codex command. The qwen-neumann model supports `low`, `medium`, and `xhigh`; higher values are more thorough but much slower per student, which matters when `process.sh` runs ~100 students. The default is `medium`; use `low` for the fastest full pass or `xhigh` for harder runs. Pass `--codex-reasoning-effort none` to omit the flag and fall back to the profile/CLI default. The one-command wrapper passes its optional third argument straight through to this option, e.g. `./activate_assignment.sh early-beta data_UZ/assignment_1 low`.
+The reasoning effort is rendered the same way, from `--codex-reasoning-effort` as `-c model_reasoning_effort=<effort>` in every Codex command. The qwen-neumann model supports `low`, `medium`, and `xhigh`; higher values are more thorough but much slower per student, which matters when `process.sh` runs ~100 students. The default is `medium`; use `low` for the fastest full pass or `xhigh` for harder runs. Pass `--codex-reasoning-effort none` to omit the flag and fall back to the profile/CLI default. The one-command wrapper passes its optional third argument straight through to this option, e.g. `./activate_assignment.sh early-beta data_UZ/assignment_1 low UZ`.
 
 There is no agent-run Phase 1. Association generation is local preprocessing and is already complete before `process.sh` runs.
 
@@ -312,7 +316,7 @@ Do not share `pseudonym_map.csv`, `student_outputs_index.csv`, `final_index.csv`
 There are two different `AGENTS.md` files:
 
 - Root `AGENTS.md` is for coding agents modifying this repository.
-- Generated workspace `AGENTS.md` is copied from `templates/workspace/AGENTS.md` and is for the later oral-verification/grading agent inside the pseudonymized workspace.
+- Generated workspace `AGENTS.md` is copied from `courses/RRZ/AGENTS.md` and is for the later oral-verification/grading agent inside the pseudonymized workspace.
 
 Preprocessing is not an agent task. The later agent should use `students.csv`, `associations.csv`, the generated assignment file (`task.tex`, `task.pdf`, or another `task.*`), and the shared `task_extracted.txt`, `task_requirements.json`, and `comparison_candidates.json` artifacts, and should treat only files listed in `associations.csv` as student submissions. For copying indications, the agent inspects only its target's entries in `comparison_candidates.json` (starting from the referenced blocks), treats candidate scores as non-evidentiary routing hints, and leaves `code_copy_indications` empty when the target has no candidates or none survives detailed inspection - it never scans the whole resolved cohort, a deliberate performance/recall tradeoff that keeps final judgment with the human instructor during review.
 
@@ -427,11 +431,12 @@ slaif_defense_grading/
   task_extract.py
   task_requirements.py
 
+courses/
+  README.md
+  RRZ/  # course.json, AGENTS.md, report template, validator, finalizer, viewer/PDF layouts
+  UZ/   # independent setup with the same initial behavior
 templates/
   process.sh.tpl
-  workspace/
-    AGENTS.md
-    report_template.json
 
 tests/
 ```

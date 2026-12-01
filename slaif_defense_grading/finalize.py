@@ -201,7 +201,7 @@ def _summary_cells(report_data: Dict[str, object], other_student_names: Dict[str
     }
 
 
-def load_assessment_report(path: Path, expected_pseudonym: str) -> Tuple[Optional[Dict[str, object]], Optional[str]]:
+def load_assessment_report(path: Path, expected_pseudonym: str, validator=validate_report_text) -> Tuple[Optional[Dict[str, object]], Optional[str]]:
     """Load and validate a report.json using the shared validation contract.
 
     Returns (data, problem). The same rules process.sh uses via the
@@ -212,7 +212,7 @@ def load_assessment_report(path: Path, expected_pseudonym: str) -> Tuple[Optiona
         raw = path.read_text(encoding="utf-8")
     except OSError as exc:
         return None, f"report.json could not be read: {exc}"
-    data, problems = validate_report_text(raw, expected_pseudonym)
+    data, problems = validator(raw, expected_pseudonym)
     if problems:
         return None, f"report.json {problems[0]}"
     return data, None
@@ -439,7 +439,9 @@ def write_finalize_report(
     (output / "finalize_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def finalize_outputs(workspace: Path, private_output: Path, output: Path, strict: bool = False) -> FinalizeResult:
+def finalize_outputs(workspace: Path, private_output: Path, output: Path, strict: bool = False, *, validator=validate_report_text, pdf_renderer=None, html_template=None) -> FinalizeResult:
+    assessment_pdf = pdf_renderer.render_assessment_pdf if pdf_renderer else render_assessment_pdf
+    overview_pdf = pdf_renderer.render_final_report_pdf if pdf_renderer else render_final_report_pdf
     pseudonym_map = private_output / "pseudonym_map.csv"
     student_outputs_index = private_output / "student_outputs_index.csv"
     private_student_outputs = private_output / "student_outputs"
@@ -481,14 +483,14 @@ def finalize_outputs(workspace: Path, private_output: Path, output: Path, strict
         report_json_file = ""
         report_status = "missing"
         if expected_report.exists():
-            report_data, problem = load_assessment_report(expected_report, student.pseudonym)
+            report_data, problem = load_assessment_report(expected_report, student.pseudonym, validator)
             if problem is None:
                 json_target = instructor_reports_dir / safe_names[student.pseudonym] / "report.json"
                 write_named_report_json(expected_report, json_target)
                 report_json_file = json_target.relative_to(output).as_posix()
                 try:
                     pdf_target = instructor_reports_dir / safe_names[student.pseudonym] / "report.pdf"
-                    render_assessment_pdf(
+                    assessment_pdf(
                         report_data, student.full_name, student.pseudonym, other_student_names, pdf_target
                     )
                     report_pdf_file = pdf_target.relative_to(output).as_posix()
@@ -576,7 +578,7 @@ def finalize_outputs(workspace: Path, private_output: Path, output: Path, strict
 
     final_report_pdf = ""
     try:
-        render_final_report_pdf(
+        overview_pdf(
             overview_rows,
             output / FINAL_REPORT_PDF,
             processing_stats=processing_stats,
@@ -592,7 +594,7 @@ def finalize_outputs(workspace: Path, private_output: Path, output: Path, strict
     final_report_html = ""
     html_warnings: List[str] = []
     try:
-        render_final_report_html(output)
+        render_final_report_html(output, html_template)
         final_report_html = FINAL_REPORT_HTML
     except Exception as exc:  # noqa: BLE001 - keep finalize robust like the PDF path
         html_warnings = [f"final report: {exc}"]

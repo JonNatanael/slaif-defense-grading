@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Course setup v1",
+  "type": "object",
+  "required": [
+    "version",
+    "course",
+    "inputs",
+    "finalizer",
+    "assets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "course": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "finalizer": {
+      "const": "finalize.py"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+      },
+      "uniqueItems": true
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "container",
+        "layout",
+        "text_suffixes",
+        "text_filenames",
+        "opaque_documents",
+        "roster_required_columns",
+        "assignment"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "container": {
+          "const": "zip"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "text_suffixes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\.[a-z0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "text_filenames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.-]+$"
+          },
+          "uniqueItems": true
+        },
+        "opaque_documents": {
+          "type": "string"
+        },
+        "roster_required_columns": {
+          "const": [
+            "name",
+            "surname"
+          ]
+        },
+        "assignment": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
