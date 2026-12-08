@@ -1,0 +1,10 @@
+{
+  "baseline": "qwen-low",
+  "repetitions": 1,
+  "timeout_seconds": 3600,
+  "variants": [
+    {"id": "qwen-low", "model": "qwen38-27b-fp8", "profile": "qwen", "effort": "low"},
+    {"id": "qwen-medium", "model": "qwen38-27b-fp8", "profile": "qwen", "effort": "medium"},
+    {"id": "qwen-xhigh", "model": "qwen38-27b-fp8", "profile": "qwen", "effort": "xhigh"}
+  ]
+}

@@ -20,6 +20,11 @@ The tool does not automatically prove misconduct. It helps prepare concrete, sub
 
 For a complete step-by-step run, see [QUICKSTART.md](QUICKSTART.md).
 
+For fixed-sample model/effort comparisons, offline side-by-side human review,
+and token/time analysis, see [experiments/README.md](experiments/README.md).
+The initial experiment uses ten UZ assignment-2 submissions and Qwen at low,
+medium, and xhigh reasoning effort.
+
 ## One-command Assignment Activation
 
 For the usual local layout, run the complete workflow with only a Codex profile

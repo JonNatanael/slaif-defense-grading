@@ -218,3 +218,7 @@ outputs/
 *.zip
 pseudonym_map.csv
 preprocessing_report.md
+
+# Experiment snapshots, logs, reviewer scores, and generated reports
+/experiments/artifacts/
+/experiments/matrix.local.json

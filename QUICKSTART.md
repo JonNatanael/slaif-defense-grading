@@ -191,3 +191,10 @@ Do not share `pseudonym_map.csv`, `student_outputs_index.csv`, `final_index.csv`
 - `comparison_candidates.json` looks empty: the local shortlist only records pairs with a meaningful shared block (roughly ten or more non-trivial consecutive lines) after filtering generic lines and assignment-provided material. An empty shortlist is normal for distinct submissions; it means the agent will leave copying indications empty, not that anything is wrong.
 - Real identifiers detected in workspace: `prepare` fails before completion; inspect the error and source data locally.
 - Permission issue on `process.sh`: run `chmod +x work/lab-agent/process.sh`.
+
+## Model and reasoning-effort experiments
+
+The separate [experiment workflow](experiments/README.md) freezes ten
+pseudonymized UZ submissions, runs a configurable model/effort matrix, exports
+an offline side-by-side reviewer package, and joins human quality scores with
+token/time tables. See that README for the prepared assignment-2 Qwen pilot.

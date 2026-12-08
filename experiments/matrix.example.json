@@ -1,0 +1,11 @@
+{
+  "baseline": "small-low",
+  "repetitions": 1,
+  "timeout_seconds": 1800,
+  "variants": [
+    {"id": "small-low", "model": "REPLACE_SMALL_MODEL", "profile": null, "effort": "low"},
+    {"id": "small-high", "model": "REPLACE_SMALL_MODEL", "profile": null, "effort": "high"},
+    {"id": "large-low", "model": "REPLACE_LARGE_MODEL", "profile": null, "effort": "low"},
+    {"id": "large-high", "model": "REPLACE_LARGE_MODEL", "profile": null, "effort": "high"}
+  ]
+}
